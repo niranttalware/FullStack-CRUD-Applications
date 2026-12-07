@@ -1,0 +1,22 @@
+# Dependencies & build output
+node_modules/
+target/
+dist/
+.angular/
+
+# Secrets
+.env
+.env.local
+
+# IDE / OS
+.idea/
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+
+# Tools
+.claude/
+_eclipse-workspace/

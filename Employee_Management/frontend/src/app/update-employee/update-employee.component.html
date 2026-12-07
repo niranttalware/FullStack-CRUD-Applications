@@ -1,0 +1,38 @@
+<div class="row justify-content-center">
+<div class="col-lg-6 col-md-8">
+
+<div class="card-panel">
+    <div class="panel-header">
+        <h3> Update Employee </h3>
+    </div>
+
+    <div class="panel-body">
+        <form (ngSubmit) = "onSubmit()">
+
+            <div class="mb-3">
+                <label class="form-label" for="firstName"> First Name </label>
+                <input type="text" class="form-control" id="firstName"
+                    [(ngModel)] = "employee.firstName" name="firstName">
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="lastName"> Last Name </label>
+                <input type="text" class="form-control" id="lastName"
+                    [(ngModel)] = "employee.lastName" name="lastName">
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="emailId"> Email Id </label>
+                <input type="text" class="form-control" id="emailId"
+                    [(ngModel)] = "employee.emailId" name="emailId">
+            </div>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-brand px-4" type="submit"> Submit </button>
+                <a routerLink="/employees" class="btn btn-soft px-4"> Cancel </a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+</div>
+</div>
