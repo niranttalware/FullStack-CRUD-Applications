@@ -1,0 +1,69 @@
+<div class="card-panel">
+
+    <div class="panel-header">
+        <h2>Employee List
+            <span class="count-badge" *ngIf="employees">{{ employees.length }}</span>
+        </h2>
+        <a routerLink="/create-employee" class="btn btn-brand btn-sm px-3 py-2">+ Add Employee</a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table align-middle mb-0 emp-table">
+
+            <thead>
+                <tr>
+                    <th> Employee </th>
+                    <th> Email Id </th>
+                    <th class="text-end"> Actions </th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr *ngFor="let employee of employees">
+                    <td>
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="avatar">{{ (employee.firstName || '').charAt(0) }}{{ (employee.lastName || '').charAt(0) }}</span>
+                            <div>
+                                <div class="fw-semibold"> {{ employee.firstName }} {{ employee.lastName }} </div>
+                                <div class="small text-muted"> ID #{{ employee.id }} </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-muted"> {{ employee.emailId }} </td>
+                    <td class="text-end text-nowrap">
+                        <button (click)="employeeDetails(employee.id)" class="btn btn-soft btn-sm"> View </button>
+                        <button (click)="updateEmployee(employee.id)" class="btn btn-outline-primary btn-sm ms-2"> Update </button>
+                        <button (click)="openDeleteConfirm(employee)" class="btn btn-outline-danger btn-sm ms-2"> Delete </button>
+                    </td>
+                </tr>
+
+                <tr *ngIf="employees && employees.length === 0">
+                    <td colspan="3" class="empty-state">
+                        No employees yet. Click <strong>Add Employee</strong> to create the first one.
+                    </td>
+                </tr>
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+<!-- Delete confirmation modal -->
+<div class="modal-backdrop-custom" *ngIf="employeeToDelete" (click)="cancelDelete()">
+    <div class="confirm-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <div class="confirm-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        </div>
+        <h4>Delete employee?</h4>
+        <p>
+            Are you sure you want to delete
+            <strong>{{ employeeToDelete.firstName }} {{ employeeToDelete.lastName }}</strong>?
+            This action cannot be undone.
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+            <button type="button" class="btn btn-soft px-4" (click)="cancelDelete()"> Cancel </button>
+            <button type="button" class="btn btn-danger px-4" (click)="confirmDelete()"> Yes, Delete </button>
+        </div>
+    </div>
+</div>

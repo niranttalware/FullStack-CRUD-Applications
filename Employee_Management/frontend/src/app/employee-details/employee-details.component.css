@@ -1,0 +1,49 @@
+.profile {
+    text-align: center;
+    padding-bottom: 1.5rem;
+}
+
+.avatar-lg {
+    width: 84px;
+    height: 84px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 1.9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #fff;
+    background: linear-gradient(135deg, #2563eb, #14b8a6);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, .30);
+}
+
+.details {
+    margin: 0 0 1.5rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.row-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .9rem 1.1rem;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.row-item:last-child {
+    border-bottom: 0;
+}
+
+.row-item dt {
+    margin: 0;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.row-item dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+}

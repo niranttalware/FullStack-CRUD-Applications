@@ -1,0 +1,36 @@
+<div class="row justify-content-center">
+<div class="col-lg-6 col-md-8">
+
+<div class="card-panel">
+    <div class="panel-header">
+        <h3> Employee Details </h3>
+    </div>
+
+    <div class="panel-body">
+        <div class="profile">
+            <span class="avatar-lg">{{ (employee.firstName || '').charAt(0) }}{{ (employee.lastName || '').charAt(0) }}</span>
+            <h4 class="mt-3 mb-1"> {{ employee.firstName }} {{ employee.lastName }} </h4>
+            <p class="text-muted mb-0"> {{ employee.emailId }} </p>
+        </div>
+
+        <dl class="details">
+            <div class="row-item">
+                <dt> First Name </dt>
+                <dd> {{ employee.firstName }} </dd>
+            </div>
+            <div class="row-item">
+                <dt> Last Name </dt>
+                <dd> {{ employee.lastName }} </dd>
+            </div>
+            <div class="row-item">
+                <dt> Email Id </dt>
+                <dd> {{ employee.emailId }} </dd>
+            </div>
+        </dl>
+
+        <a routerLink="/employees" class="btn btn-soft px-4"> &larr; Back to list </a>
+    </div>
+</div>
+
+</div>
+</div>

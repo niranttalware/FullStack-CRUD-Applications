@@ -1,0 +1,13 @@
+CREATE DATABASE car_db;
+USE car_db;
+CREATE TABLE cars (
+  Car_Id INT AUTO_INCREMENT PRIMARY KEY,
+  Comp_Name VARCHAR(100),
+  Car_Name VARCHAR(100),
+  Color VARCHAR(50),
+  City VARCHAR(100),
+  State VARCHAR(100),
+  ZipCode VARCHAR(20),
+  isAgree TINYINT(1),
+  ImageUrl VARCHAR(500)
+);
