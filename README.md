@@ -12,3 +12,12 @@ A collection of full stack CRUD applications built with Angular and React on the
 Each project folder has its own run instructions. Credentials are never committed:
 - Spring Boot / MySQL apps read `DB_USERNAME` and `DB_PASSWORD` from environment variables.
 - Node.js apps read a local `.env` file (copy `.env.example` and fill in the values).
+
+## Structure
+Every project uses the same layout:
+
+```
+<Project>/
+├── backend/    API server (Spring Boot or Node.js)
+└── frontend/   UI (Angular or React)
+```
