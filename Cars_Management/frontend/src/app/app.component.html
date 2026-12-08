@@ -1,219 +1,47 @@
-<div class="container">
-  <div class="Old" *ngIf="isNewUser === false">
-    <div class="col-12">
-      <div class="card shadow-sm">
-        <div class="card-header bg-primary text-white">
-          <div class="row">
-            <div class="col-6">
-              <h4>Car List</h4>
-            </div>
-            <div class="col-6">
-              <button class="btn btn-success" (click)="changeView()">
-                Add New Car
-              </button>
-            </div>
-          </div>
-        </div>
-        <div class="card-body" *ngIf="carList && carList.length > 0">
-          <div class="row">
-            <div
-              *ngFor="let item of carList; let i = index"
-              class="col-md-3 mb-4"
-            >
-              <div class="card shadow-sm">
-                <div class="card-body" (click)="onViewImage(item)">
-                  <img
-                    *ngIf="item.ImageUrl"
-                    [src]="item.ImageUrl"
-                    class="card-img-top"
-                    alt="{{ item.Comp_Name }} {{ item.Car_Name }} Image"
-                  />
-                  <h4 class="card-title">
-                    {{ item.Comp_Name }} {{ item.Car_Name }}
-                  </h4>
-                  <h5 class="card-subtitle mb-2 text-muted">
-                    {{ item.Color }}
-                  </h5>
-                  <p class="card-text">
-                    {{ item.City }}, {{ item.State }}, {{ item.ZipCode }}
-                  </p>
-                </div>
-                <div class="card-actions">
-                  <button class="edit" (click)="onEdit(item)">
-                    <i class="fa-solid fa-pen-to-square"></i>
-                  </button>
-                  <button class="delete" (click)="onDelete(item.Car_Id)">
-                    <i class="fa-solid fa-trash"></i>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="card-body" *ngIf="carList.length === 0">
-          <p class="mb-0">No Cars Available</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+<div class="layout">
 
-<!-- Image -->
-<div
-  id="imageModal"
-  class="modal"
-  tabindex="-1"
-  role="dialog"
-  style="display: none"
->
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Car Image</h5>
-        <button type="button" class="close" (click)="onCloseModal()">
-          <span>&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <img id="modalImage" class="img-fluid" alt="Car Image" />
-      </div>
-    </div>
-  </div>
-</div>
+  <aside class="sidebar">
+   <div class="sidebar-inner">
+    <a routerLink="/cars" class="logo">
+      <span class="logo-mark">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7.5" cy="17" r="2"/><circle cx="16.5" cy="17" r="2"/><path d="M3 12h18"/></svg>
+      </span>
+      <span class="logo-text">Garage<b>Hub</b></span>
+    </a>
 
-<!-- New Car Form -->
-<div class="New" *ngIf="isNewUser === true">
-  <div class="col-12">
-    <div class="card shadow-sm">
-      <div class="card-header bg-primary text-white">
-        <div class="row">
-          <div class="column-6">
-            <button class="btn btn-secondary" (click)="changeView()">
-              <i class="fa fa-arrow-left"></i>
-            </button>
-            <h4>{{ carObj.Car_Id === 0 ? "New Car" : "Edit Car" }}</h4>
-          </div>
-        </div>
+    <nav class="side-nav">
+      <span class="side-label">Inventory</span>
+      <a routerLink="/cars" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="side-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        All Cars
+      </a>
+      <a routerLink="/cars/add" routerLinkActive="active" class="side-link">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Add Car
+      </a>
+    </nav>
+
+    <div class="side-foot">&copy; {{ year }} GarageHub<br>Showroom manager</div>
+   </div>
+  </aside>
+
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <div class="toast-dock">
+    <div class="toast" [ngClass]="'toast-' + toast.type" *ngFor="let toast of toastService.toasts">
+      <span class="toast-icon">
+        <svg *ngIf="toast.type === 'success'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <svg *ngIf="toast.type === 'danger'" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="6" x2="12" y2="14"/><line x1="12" y1="18" x2="12" y2="18.01"/></svg>
+      </span>
+      <div class="toast-text">
+        <strong>{{ toast.title }}</strong>
+        <span>{{ toast.message }}</span>
       </div>
-      <div class="card-body">
-        <form class="row g-3 needs-validation" #formValue="ngForm">
-          <div class="col-md-4">
-            <label for="validationCustom01" class="form-label"
-              >Company Name</label
-            >
-            <input
-              type="text"
-              [(ngModel)]="carObj.Comp_Name"
-              #compName="ngModel"
-              name="compName"
-              class="form-control"
-              id="validationCustom01"
-              required
-            />
-            <div
-              *ngIf="compName.touched && compName.invalid"
-              class="text-danger"
-            >
-              <span>This is required</span>
-            </div>
-          </div>
-          <div class="col-md-4">
-            <label for="validationCustom02" class="form-label">Car Name</label>
-            <input
-              type="text"
-              [(ngModel)]="carObj.Car_Name"
-              #carName="ngModel"
-              name="carName"
-              class="form-control"
-              id="validationCustom02"
-              required
-            />
-            <div *ngIf="carName.touched && carName.invalid" class="text-danger">
-              <span>This is required</span>
-            </div>
-          </div>
-          <div class="col-md-4">
-            <label for="validationCustom03" class="form-label">Color</label>
-            <input
-              type="text"
-              [(ngModel)]="carObj.Color"
-              name="color"
-              class="form-control"
-              id="validationCustom03"
-            />
-          </div>
-          <div class="col-md-6">
-            <label for="validationCustom04" class="form-label">City</label>
-            <input
-              type="text"
-              [(ngModel)]="carObj.City"
-              name="city"
-              class="form-control"
-              id="validationCustom04"
-            />
-          </div>
-          <div class="col-md-3">
-            <label for="validationCustom05" class="form-label">State</label>
-            <select
-              class="form-select"
-              [(ngModel)]="carObj.State"
-              name="state"
-              id="validationCustom05"
-            >
-              <option selected disabled value="">Choose State</option>
-              <option>Maharashtra</option>
-              <option>Goa</option>
-              <option>Punjab</option>
-              <option>Gujrat</option>
-              <option>Rajasthan</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <label for="validationCustom06" class="form-label">Zip</label>
-            <input
-              type="text"
-              [(ngModel)]="carObj.ZipCode"
-              name="zipcode"
-              class="form-control"
-              id="validationCustom06"
-            />
-          </div>
-          <div class="col-md-4">
-            <label for="validationCustom07" class="form-label">Car Image</label>
-            <input
-              type="file"
-              (change)="onImageUpload($event)"
-              class="form-control"
-              id="validationCustom07"
-            />
-          </div>
-          <div class="col-12">
-            <div class="form-check">
-              <input
-                class="form-check-input"
-                [(ngModel)]="carObj.isAgree"
-                name="isAgree"
-                type="checkbox"
-                id="invalidCheck"
-                required
-              />
-              <label class="form-check-label" for="invalidCheck">
-                Agree to terms and conditions
-              </label>
-            </div>
-          </div>
-          <div class="col-12">
-            <button
-              class="btn btn-primary w-100"
-              type="submit"
-              [disabled]="formValue.invalid"
-              (click)="carObj.Car_Id === 0 ? onSave() : onUpdate()"
-            >
-              {{ carObj.Car_Id === 0 ? "Save Car" : "Update" }}
-            </button>
-          </div>
-        </form>
-      </div>
+      <button type="button" class="toast-close" (click)="toastService.dismiss(toast.id)" aria-label="Close">&times;</button>
+      <i class="toast-bar"></i>
     </div>
   </div>
+
 </div>

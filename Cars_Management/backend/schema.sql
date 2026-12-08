@@ -1,6 +1,7 @@
-CREATE DATABASE car_db;
-USE car_db;
-CREATE TABLE cars (
+CREATE DATABASE IF NOT EXISTS cars_manag_system;
+USE cars_manag_system;
+
+CREATE TABLE IF NOT EXISTS cars (
   Car_Id INT AUTO_INCREMENT PRIMARY KEY,
   Comp_Name VARCHAR(100),
   Car_Name VARCHAR(100),

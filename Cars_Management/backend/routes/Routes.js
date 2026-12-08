@@ -1,112 +1,94 @@
-const express = require('express');
-const mysql = require('mysql2');
-const multer = require('multer');
-const path = require('path');
+const express = require("express");
+const multer = require("multer");
+const path = require("path");
+const db = require("../db");
 
 const router = express.Router();
 
-const db = mysql.createConnection({
-  host: 'localhost',
-  user: process.env.DB_USERNAME || 'root',
-  password: process.env.DB_PASSWORD,
-  database: 'car_db'
-});
-
-db.connect((err) => {
-  if (err) {
-    console.error('Could not connect to database:', err);
-  } else {
-    console.log('Connected to MySQL database');
-  }
-});
-
-
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, 'uploads/');  
+  destination: (req, file, cb) => cb(null, path.join(__dirname, "..", "uploads")),
+  filename: (req, file, cb) => cb(null, Date.now() + path.extname(file.originalname)),
+});
+
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype.startsWith("image/")) cb(null, true);
+    else cb(new Error("Only image files are allowed"));
   },
-  filename: (req, file, cb) => {
-    const fileExtension = path.extname(file.originalname);
-    const fileName = Date.now() + fileExtension;  
-    cb(null, fileName);
-  }
 });
 
-const upload = multer({ storage: storage });
+const fail = (res, message, err) => {
+  console.error(message, err.message);
+  res.status(500).send({ message });
+};
 
+const carValues = (body) => {
+  const { Comp_Name, Car_Name, Color, City, State, ZipCode, isAgree, ImageUrl } = body;
+  return [Comp_Name, Car_Name, Color, City, State, ZipCode, isAgree ? 1 : 0, ImageUrl];
+};
 
-router.post('/uploads', upload.single('image'), (req, res) => {
-  if (req.file) {
-    
-    const ImageUrl = `http://localhost:3000/api/cars/uploads/${req.file.filename}`;  
-    res.json({ ImageUrl: ImageUrl });  
-  } else {
-    res.status(400).send('No file uploaded');
-  }
+// Upload image
+router.post("/uploads", upload.single("image"), (req, res) => {
+  if (!req.file) return res.status(400).send({ message: "No file uploaded" });
+  const base = `${req.protocol}://${req.get("host")}`;
+  res.json({ ImageUrl: `${base}/api/cars/uploads/${req.file.filename}` });
 });
 
-
-router.post('/', (req, res) => {
-  const { Comp_Name, Car_Name, Color, City, State, ZipCode, isAgree, ImageUrl } = req.body;
-  const query = 'INSERT INTO cars (Comp_Name, Car_Name, Color, City, State, ZipCode, isAgree, ImageUrl) VALUES (?, ?, ?, ?, ?, ?, ?, ?)';
-  db.query(query, [Comp_Name, Car_Name, Color, City, State, ZipCode, isAgree, ImageUrl], (err, results) => {
-    if (err) {
-      res.status(500).send({ message: 'Error inserting car data', error: err });
-    } else {
-      res.status(201).send({ message: 'Car added successfully', Car_Id: results.insertId });
-    }
+// Create car
+router.post("/", (req, res) => {
+  if (!req.body.Comp_Name || !req.body.Car_Name) {
+    return res.status(400).send({ message: "Comp_Name and Car_Name are required" });
+  }
+  const query =
+    "INSERT INTO cars (Comp_Name, Car_Name, Color, City, State, ZipCode, isAgree, ImageUrl) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+  db.query(query, carValues(req.body), (err, results) => {
+    if (err) return fail(res, "Error inserting car data", err);
+    res.status(201).send({ message: "Car added successfully", Car_Id: results.insertId });
   });
 });
 
-
-router.get('/', (req, res) => {
-  db.query('SELECT * FROM cars', (err, results) => {
-    if (err) {
-      res.status(500).send({ message: 'Error fetching cars data', error: err });
-    } else {
-      console.log('Cars from database:', results);
-      res.json(results);
-    }
+// Get all cars
+router.get("/", (req, res) => {
+  db.query("SELECT * FROM cars", (err, results) => {
+    if (err) return fail(res, "Error fetching cars data", err);
+    res.json(results);
   });
 });
 
 // Get car by ID
-router.get('/:id', (req, res) => {
-  const Car_Id = req.params.id;
-  db.query('SELECT * FROM cars WHERE Car_Id = ?', [Car_Id], (err, results) => {
-    if (err) {
-      res.status(500).send({ message: 'Error fetching car data', error: err });
-    } else {
-      res.json(results[0]); 
-    }
+router.get("/:id", (req, res) => {
+  db.query("SELECT * FROM cars WHERE Car_Id = ?", [req.params.id], (err, results) => {
+    if (err) return fail(res, "Error fetching car data", err);
+    if (results.length === 0) return res.status(404).send({ message: "Car not found" });
+    res.json(results[0]);
   });
 });
 
 // Update car
-router.put('/:id', (req, res) => {
-  const Car_Id = req.params.id;
-  const { Comp_Name, Car_Name, Color, City, State, ZipCode, isAgree, ImageUrl } = req.body;
-  const query = 'UPDATE cars SET Comp_Name = ?, Car_Name = ?, Color = ?, City = ?, State = ?, ZipCode = ?, isAgree = ?, ImageUrl = ? WHERE Car_Id = ?';
-  db.query(query, [Comp_Name, Car_Name, Color, City, State, ZipCode, isAgree, ImageUrl, Car_Id], (err, results) => {
-    if (err) {
-      res.status(500).send({ message: 'Error updating car data', error: err });
-    } else {
-      res.send({ message: 'Car updated successfully' });
-    }
+router.put("/:id", (req, res) => {
+  const query =
+    "UPDATE cars SET Comp_Name = ?, Car_Name = ?, Color = ?, City = ?, State = ?, ZipCode = ?, isAgree = ?, ImageUrl = ? WHERE Car_Id = ?";
+  db.query(query, [...carValues(req.body), req.params.id], (err, results) => {
+    if (err) return fail(res, "Error updating car data", err);
+    if (results.affectedRows === 0) return res.status(404).send({ message: "Car not found" });
+    res.send({ message: "Car updated successfully" });
   });
 });
 
 // Delete car
-router.delete('/:id', (req, res) => {
-  const Car_Id = req.params.id;
-  const query = 'DELETE FROM cars WHERE Car_Id = ?';
-  db.query(query, [Car_Id], (err, results) => {
-    if (err) {
-      res.status(500).send({ message: 'Error deleting car', error: err });
-    } else {
-      res.send({ message: 'Car deleted successfully' });
-    }
+router.delete("/:id", (req, res) => {
+  db.query("DELETE FROM cars WHERE Car_Id = ?", [req.params.id], (err, results) => {
+    if (err) return fail(res, "Error deleting car", err);
+    if (results.affectedRows === 0) return res.status(404).send({ message: "Car not found" });
+    res.send({ message: "Car deleted successfully" });
   });
+});
+
+// Upload / multer errors
+router.use((err, req, res, next) => {
+  res.status(400).send({ message: err.message });
 });
 
 module.exports = router;
