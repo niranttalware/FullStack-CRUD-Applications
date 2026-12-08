@@ -6,8 +6,7 @@ A collection of full stack CRUD applications built with Angular and React on the
 |---|---|---|
 | [Employee_Management](./Employee_Management) | **StaffDesk** – employee management system | Angular, Spring Boot, MySQL |
 | [BookVault](./BookVault) | Book collection manager | React, Node.js, MongoDB |
-| [Cars_Management](./Cars_Management) | Car inventory with image upload | Angular, Node.js, MySQL |
-| [User_Management](./User_Management) | User list manager | React, Node.js, MongoDB |
+| [Cars_Management](./Cars_Management) | **GarageHub** – car inventory with image upload | Angular, Node.js, MySQL |
 
 Each project folder has its own run instructions. Credentials are never committed:
 - Spring Boot / MySQL apps read `DB_USERNAME` and `DB_PASSWORD` from environment variables.
