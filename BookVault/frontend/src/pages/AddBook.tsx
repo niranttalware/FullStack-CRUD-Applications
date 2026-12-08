@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import api from "../api/api.ts";
+import { useToast } from "../components/Toast.tsx";
 
 interface BookFormData {
   title: string;
@@ -27,6 +28,7 @@ const schema = yup.object({
 const AddBook = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const toast = useToast();
 
   const {
     register,
@@ -44,69 +46,97 @@ const AddBook = () => {
         .then((res) => reset(res.data))
         .catch((err) => {
           console.error("Failed to load book:", err);
+          toast.error("Could not load book", "It may have been deleted.");
         });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, reset]);
 
-  const onSubmit = async (data: BookFormData) => {
+  const save = async (data: BookFormData) => {
     try {
       if (id) {
         await api.put(`/books/${id}`, data);
-        alert("Book updated successfully!");
+        toast.success("Book updated", `"${data.title}" was updated successfully.`);
       } else {
         await api.post("/books", data);
-        alert("Book added successfully!");
+        toast.success("Book added", `"${data.title}" was added to your library.`);
       }
       navigate("/");
     } catch (err) {
       console.error("Save failed:", err);
-      alert("Error saving book.");
+      toast.error(
+        id ? "Could not update book" : "Could not add book",
+        "Please check that the server is running and try again."
+      );
     }
   };
 
+  const inputCls =
+    "w-full px-4 py-2.5 text-sm bg-white border rounded-lg border-slate-300 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400";
+  const labelCls = "block mb-1.5 text-sm font-medium text-slate-700";
+  const errCls = "mt-1 text-xs text-red-500";
+
   return (
-    <div className="max-w-xl p-6 mx-auto mt-10 bg-white rounded shadow">
-      <h2 className="text-2xl font-bold text-center text-indigo-600 mb-9">
-        {id ? "✏️ Edit Book" : "📖 Add Book"}
-      </h2>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div>
-          <label>Title</label>
-          <input {...register("title")} className="w-full p-2 border rounded" />
-          <p className="text-sm text-red-500">{errors.title?.message}</p>
+    <div className="max-w-xl mx-auto">
+      <button
+        type="button"
+        onClick={() => navigate("/")}
+        className="mb-4 text-sm font-medium text-slate-500 hover:text-indigo-600"
+      >
+        ← Back to library
+      </button>
+      <div className="overflow-hidden bg-white border shadow-lg rounded-2xl border-slate-200">
+        <div className="px-8 py-6 text-white bg-gradient-to-r from-indigo-600 to-violet-600">
+          <h2 className="text-2xl font-bold">{id ? "Edit Book" : "Add a New Book"}</h2>
+          <p className="mt-1 text-sm text-indigo-100">
+            {id ? "Update the details of this book." : "Fill in the details to add it to your library."}
+          </p>
         </div>
-        <div>
-          <label>Author</label>
-          <input {...register("author")} className="w-full p-2 border rounded" />
-          <p className="text-sm text-red-500">{errors.author?.message}</p>
-        </div>
-        <div>
-          <label>Genre</label>
-          <input {...register("genre")} className="w-full p-2 border rounded" />
-          <p className="text-sm text-red-500">{errors.genre?.message}</p>
-        </div>
-        <div>
-          <label>Rating</label>
-          <input
-            type="number"
-            {...register("rating")}
-            className="w-full p-2 border rounded"
-          />
-          <p className="text-sm text-red-500">{errors.rating?.message}</p>
-        </div>
-        <div className="flex justify-center gap-5 p-5">
-          <button type="submit" className="px-4 py-2 text-white bg-green-600 rounded">
-            {id ? "Update" : "Add"} Book
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate("/")}
-            className="px-4 py-2 text-white bg-gray-600 rounded"
-          >
-            Cancel
-          </button>
-        </div>
-      </form>
+        <form onSubmit={handleSubmit(save)} className="p-8 space-y-5">
+          <div>
+            <label className={labelCls}>Title</label>
+            <input {...register("title")} placeholder="e.g. Atomic Habits" className={inputCls} />
+            <p className={errCls}>{errors.title?.message}</p>
+          </div>
+          <div>
+            <label className={labelCls}>Author</label>
+            <input {...register("author")} placeholder="e.g. James Clear" className={inputCls} />
+            <p className={errCls}>{errors.author?.message}</p>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label className={labelCls}>Genre</label>
+              <input {...register("genre")} placeholder="e.g. Self-help" className={inputCls} />
+              <p className={errCls}>{errors.genre?.message}</p>
+            </div>
+            <div>
+              <label className={labelCls}>Rating (1-5)</label>
+              <input
+                type="number"
+                {...register("rating")}
+                placeholder="5"
+                className={inputCls}
+              />
+              <p className={errCls}>{errors.rating?.message}</p>
+            </div>
+          </div>
+          <div className="flex gap-3 pt-2">
+            <button
+              type="submit"
+              className="flex-1 px-4 py-2.5 text-sm font-semibold text-white transition bg-indigo-600 rounded-lg shadow-sm hover:bg-indigo-700"
+            >
+              {id ? "Update" : "Add"} Book
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/")}
+              className="px-5 py-2.5 text-sm font-semibold transition rounded-lg text-slate-700 bg-slate-100 hover:bg-slate-200"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 };
