@@ -1,40 +1,37 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { Car } from '../car.model';
 
 @Injectable({
   providedIn: 'root'
 })
 export class CarService {
-  private apiUrl = 'http://localhost:3000/api/cars'; 
+  private apiUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 
-  // Get all cars
-  getCars(): Observable<any> {
-    return this.http.get(this.apiUrl);
+  getCars(): Observable<Car[]> {
+    return this.http.get<Car[]>(this.apiUrl);
   }
 
-  // Get car by ID
-  getCarById(id: number): Observable<any> {
-    return this.http.get(`${this.apiUrl}/${id}`);
+  getCarById(id: number): Observable<Car> {
+    return this.http.get<Car>(`${this.apiUrl}/${id}`);
   }
 
-  // Add a new car
-  addCar(car: any): Observable<any> {
+  addCar(car: Car): Observable<any> {
     return this.http.post(this.apiUrl, car);
   }
 
-  // Update a car
-  updateCar(id: number, car: any): Observable<any> {
+  updateCar(id: number, car: Car): Observable<any> {
     return this.http.put(`${this.apiUrl}/${id}`, car);
   }
 
-  uploadImage(formData: FormData): Observable<any> {
-    return this.http.post<any>('http://localhost:3000/api/cars/uploads', formData);
+  uploadImage(formData: FormData): Observable<{ ImageUrl: string }> {
+    return this.http.post<{ ImageUrl: string }>(`${this.apiUrl}/uploads`, formData);
   }
 
-  // Delete a car
   deleteCar(id: number): Observable<any> {
     return this.http.delete(`${this.apiUrl}/${id}`);
   }
