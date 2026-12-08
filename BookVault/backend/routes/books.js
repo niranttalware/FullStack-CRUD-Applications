@@ -8,6 +8,17 @@ router.get("/", async (req, res) => {
   res.json(books);
 });
 
+// Get a single Book
+router.get("/:id", async (req, res) => {
+  try {
+    const book = await Book.findById(req.params.id);
+    if (!book) return res.status(404).json({ error: "Book not found" });
+    res.json(book);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 // Post a new Book
 router.post("/", async (req, res) => {
   try {
