@@ -1,0 +1,28 @@
+.detail { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; max-height: 94dvh; padding: 24px; overflow-y: auto; }
+.info { display: flex; flex-direction: column; min-width: 0; }
+.close { align-self: flex-end; margin: -8px -8px 0 0; }
+
+h2[mat-dialog-title] {
+  padding: 0;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+h2[mat-dialog-title]::before { display: none; }
+
+.year { margin: 6px 0 16px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.desc { margin: 0 0 24px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.actions { display: flex; gap: 8px; margin-top: auto; }
+
+@media (max-width: 600px) {
+  .detail { grid-template-columns: 1fr; gap: 16px; }
+  .art { width: 150px; grid-row: 1; }
+  .info { display: contents; }
+  .close { position: absolute; top: 12px; right: 12px; margin: 0; }
+  .year, .desc { margin: 0; }
+}
+
+/* Phones held sideways */
+@media (min-width: 601px) and (max-height: 480px) {
+  .detail { grid-template-columns: 180px minmax(0, 1fr); }
+}

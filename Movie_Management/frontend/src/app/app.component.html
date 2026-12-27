@@ -1,0 +1,14 @@
+<header class="bar">
+  <a class="brand" routerLink="/">
+    <img src="favicon.svg" alt="" width="36" height="36">
+    {{ title }}
+  </a>
+  <a class="btn btn-primary" routerLink="/movies/add">
+    <mat-icon aria-hidden="true">add</mat-icon>
+    Add movie
+  </a>
+</header>
+
+<main>
+  <router-outlet></router-outlet>
+</main>

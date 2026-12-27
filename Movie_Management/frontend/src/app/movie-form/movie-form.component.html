@@ -1,0 +1,48 @@
+<a class="link back" routerLink="/"><mat-icon aria-hidden="true">arrow_back</mat-icon> All movies</a>
+
+<div class="missing" *ngIf="loadFailed; else editor">
+  <h1>Couldn't load this movie</h1>
+  <p>It may not exist, or the API on port 3000 isn't running.</p>
+  <a class="btn btn-primary" routerLink="/">Back to all movies</a>
+</div>
+
+<ng-template #editor>
+  <h1>{{ editMovieId ? 'Edit movie' : 'Add a movie' }}</h1>
+
+  <div class="layout">
+    <form [formGroup]="movieForm" (ngSubmit)="save()" novalidate>
+      <div class="field">
+        <label for="name">Title</label>
+        <input id="name" formControlName="name" maxlength="80" autocomplete="off"
+               [attr.aria-invalid]="showError('name')" aria-describedby="name-error">
+        <p class="error" id="name-error" *ngIf="showError('name')">Enter the movie's title.</p>
+      </div>
+
+      <div class="field short">
+        <label for="year">Release year</label>
+        <input id="year" formControlName="year" inputmode="numeric" maxlength="4" autocomplete="off"
+               [attr.aria-invalid]="showError('year')" aria-describedby="year-error">
+        <p class="error" id="year-error" *ngIf="showError('year')">Enter a year from {{ minYear }} to {{ maxYear }}.</p>
+      </div>
+
+      <div class="field">
+        <label for="desc">Description</label>
+        <textarea id="desc" formControlName="desc" rows="6"
+                  [attr.aria-invalid]="showError('desc')" aria-describedby="desc-error"></textarea>
+        <p class="error" id="desc-error" *ngIf="showError('desc')">Write a line or two about the movie.</p>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving">
+          {{ saving ? 'Saving…' : editMovieId ? 'Save changes' : 'Add movie' }}
+        </button>
+        <a class="btn" routerLink="/">Cancel</a>
+      </div>
+    </form>
+
+    <aside aria-hidden="true">
+      <app-poster [name]="movieForm.value.name || ''" [year]="movieForm.value.year"></app-poster>
+      <p>The poster is drawn from the title as you type.</p>
+    </aside>
+  </div>
+</ng-template>

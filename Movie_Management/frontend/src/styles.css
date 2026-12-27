@@ -1,0 +1,92 @@
+/* Marquee - cinema front: velvet, bulbs and printed posters */
+:root {
+  --velvet: #240a13;
+  --velvet-2: #351420;
+  --line: #7d4d5c;
+  --cream: #fff4dc;
+  --cream-2: #e6d0c8;
+  --muted: #c49fa6;
+  --bulb: #ffc94d;
+  --error: #ff9d91;
+  --font-body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --font-sign: "League Gothic", "Arial Narrow", Impact, sans-serif;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--velvet);
+  color: var(--cream);
+  font: 400 1rem/1.5 var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible { outline: 2px solid var(--bulb); outline-offset: 3px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Material's own heading weight is too light on velvet */
+.mat-mdc-dialog-container h2.mat-mdc-dialog-title { font-weight: 700; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cream);
+  font: 600 .95rem var(--font-body);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .15s;
+}
+.btn:hover { background: rgba(255, 244, 220, .09); }
+.btn:disabled { opacity: .6; cursor: progress; }
+.btn mat-icon { width: 20px; height: 20px; font-size: 20px; }
+
+.btn-primary { border-color: transparent; background: var(--bulb); color: #2a1206; }
+.btn-primary:hover { background: #ffd877; }
+.btn-danger { border-color: transparent; background: #c2203a; color: #fff; }
+.btn-danger:hover { background: #a3162d; }
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: 600 .92rem var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+.link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.link mat-icon { width: 18px; height: 18px; font-size: 18px; }
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--cream);
+  cursor: pointer;
+}
+.icon-btn:hover { background: rgba(255, 244, 220, .1); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

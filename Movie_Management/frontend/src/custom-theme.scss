@@ -1,0 +1,27 @@
+// Angular Material theme, used by the dialogs and snack bars
+// For more information: https://material.angular.io/guide/theming
+@use '@angular/material' as mat;
+
+html {
+  @include mat.theme((
+    color: (
+      theme-type: dark,
+      primary: mat.$rose-palette,
+    ),
+    typography: Figtree,
+    density: 0,
+  ));
+
+  @include mat.dialog-overrides((
+    container-color: var(--velvet-2),
+    container-shape: 10px,
+    subhead-color: var(--cream),
+    supporting-text-color: var(--cream-2),
+  ));
+
+  @include mat.snack-bar-overrides((
+    container-color: var(--cream),
+    supporting-text-color: #1b1012,
+    button-color: #a3162d,
+  ));
+}

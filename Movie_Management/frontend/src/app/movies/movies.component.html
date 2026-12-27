@@ -1,0 +1,85 @@
+<ng-container *ngIf="visibleMovies as list">
+  <h1 class="sr-only">Movie library</h1>
+
+  <!-- The search box is the marquee sign: what you type goes up in letters -->
+  <section class="marquee" role="search">
+    <div class="board">
+      <div class="rail">
+        <input type="text" [(ngModel)]="search" name="search" placeholder="Search movies" maxlength="40"
+               aria-label="Search by title, year or description" autocomplete="off" spellcheck="false">
+        <button type="button" class="clear" *ngIf="search" (click)="search = ''" aria-label="Clear search">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </div>
+      <p class="rail count" role="status">{{ signLine(list.length) }}</p>
+    </div>
+  </section>
+
+  <div class="tools" *ngIf="status === 'ready' && movies.length">
+    <div class="tabs" role="group" aria-label="Show">
+      <button type="button" [attr.aria-pressed]="!showRemoved" (click)="showRemoved = false">
+        Library <span>{{ libraryCount }}</span>
+      </button>
+      <button type="button" [attr.aria-pressed]="showRemoved" (click)="showRemoved = true">
+        Removed <span>{{ removedCount }}</span>
+      </button>
+    </div>
+    <label class="sort">
+      Sort by
+      <select [(ngModel)]="sort" name="sort">
+        <option value="added">Recently added</option>
+        <option value="title">Title</option>
+        <option value="newest">Newest release</option>
+        <option value="oldest">Oldest release</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="grid" *ngIf="status === 'loading'" aria-hidden="true">
+    <div class="skeleton" *ngFor="let p of placeholders"></div>
+  </div>
+
+  <div class="empty" *ngIf="status === 'error'">
+    <h2>Can't reach the movie API</h2>
+    <p>Start the backend on port 3000, then try again.</p>
+    <button type="button" class="btn btn-primary" (click)="getMovies()">Try again</button>
+  </div>
+
+  <ng-container *ngIf="status === 'ready'">
+    <ul class="grid" *ngIf="list.length; else nothing">
+      <li class="card" *ngFor="let movie of list; trackBy: trackById" [class.removed]="movie.isDeleted">
+        <button type="button" class="open" (click)="openDetails(movie)"
+                [attr.aria-label]="'View ' + movie.name + ', ' + movie.year">
+          <app-poster [name]="movie.name" [year]="movie.year"></app-poster>
+        </button>
+        <p class="desc">{{ movie.desc }}</p>
+        <div class="actions">
+          <ng-container *ngIf="!movie.isDeleted; else restoreBtn">
+            <a class="link" [routerLink]="['/movies', movie._id]" [attr.aria-label]="'Edit ' + movie.name">Edit</a>
+            <button type="button" class="link" (click)="delete(movie)" [attr.aria-label]="'Remove ' + movie.name">Remove</button>
+          </ng-container>
+          <ng-template #restoreBtn>
+            <button type="button" class="link" (click)="restore(movie)" [attr.aria-label]="'Restore ' + movie.name">Restore</button>
+          </ng-template>
+        </div>
+      </li>
+    </ul>
+
+    <ng-template #nothing>
+      <div class="empty" *ngIf="search.trim()">
+        <h2>No movie matches “{{ search.trim() }}”</h2>
+        <p>Try a shorter word, a year, or something from the description.</p>
+        <button type="button" class="btn" (click)="search = ''">Clear search</button>
+      </div>
+      <div class="empty" *ngIf="!search.trim() && showRemoved">
+        <h2>Nothing removed</h2>
+        <p>Movies you remove wait here until you restore them.</p>
+      </div>
+      <div class="empty" *ngIf="!search.trim() && !showRemoved">
+        <h2>Your library is empty</h2>
+        <p>Add a movie and its poster goes up here.</p>
+        <a class="btn btn-primary" routerLink="/movies/add">Add movie</a>
+      </div>
+    </ng-template>
+  </ng-container>
+</ng-container>
