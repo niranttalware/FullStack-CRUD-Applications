@@ -3,7 +3,7 @@
 Movie library with live search, generated posters and restorable deletes. **Angular 19** frontend, **Node.js/Express** backend, **MongoDB** database.
 
 ```
-Movie_Management/
+MovieDock/
 ├── backend/    Express API (port 3000)
 └── frontend/   Angular UI (port 4200)
 ```
