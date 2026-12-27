@@ -8,7 +8,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const text = (fixture.nativeElement as HTMLElement).textContent;
-    expect(text).toContain('Marquee');
+    expect(text).toContain('MovieDock');
     expect(text).toContain('Add movie');
   });
 });

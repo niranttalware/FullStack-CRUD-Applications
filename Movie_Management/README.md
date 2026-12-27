@@ -1,4 +1,4 @@
-# Marquee – Movie Management
+# MovieDock – Movie Management
 
 Movie library with live search, generated posters and restorable deletes. **Angular 19** frontend, **Node.js/Express** backend, **MongoDB** database.
 
