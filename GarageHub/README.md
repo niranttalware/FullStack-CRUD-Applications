@@ -3,7 +3,7 @@
 Car inventory app with image upload. **Angular 19** frontend, **Node.js/Express** backend, **MySQL** database.
 
 ```
-Cars_Management/
+GarageHub/
 ├── backend/    Express API (port 3000) + image uploads
 └── frontend/   Angular UI (port 4200)
 ```
